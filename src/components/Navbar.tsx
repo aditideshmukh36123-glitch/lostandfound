@@ -1,155 +1,213 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import type { NavFilter } from '../types';
+import type { ActiveSection, StudentUser } from '../types';
 
 interface NavbarProps {
-  activeNav: NavFilter;
-  activityCount: number;
-  onSelectNav: (filter: NavFilter) => void;
+  activeSection: ActiveSection;
+  reportsCount: number;
+  currentUser: StudentUser | null;
+  onNavigate: (section: ActiveSection) => void;
   onOpenReport: () => void;
+  onOpenLogin: () => void;
+  onLogout: () => void;
 }
 
-const NAV_ITEMS: { id: NavFilter; label: string }[] = [
-  { id: 'all', label: 'Discover' },
-  { id: 'lost', label: 'Lost' },
-  { id: 'found', label: 'Found' },
-  { id: 'activity', label: 'My Activity' },
-];
-
 export function Navbar({
-  activeNav,
-  activityCount,
-  onSelectNav,
+  activeSection,
+  reportsCount,
+  currentUser,
+  onNavigate,
   onOpenReport,
+  onOpenLogin,
+  onLogout,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleNavClick = (filter: NavFilter) => {
-    onSelectNav(filter);
+  const handleNav = (section: ActiveSection) => {
+    onNavigate(section);
     setMobileMenuOpen(false);
-    const section = document.getElementById('listings');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#171916] bg-[#EAECE6]/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-10">
-        {/* Zone 1: Bold typographic wordmark */}
+    <header className="sticky top-0 z-40 border-b border-[#20231D] bg-[#EAE9DF]/95 backdrop-blur-xs">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+        {/* Logo */}
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            onSelectNav('all');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            handleNav('home');
           }}
-          className="font-display text-xl font-black tracking-[-0.04em] text-[#171916] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171916]"
+          className="font-display text-xl font-black tracking-[-0.04em] text-[#20231D] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20231D]"
         >
           FOUND.
         </a>
 
-        {/* Zone 2: Minimal navigation links with slash dividers */}
+        {/* Primary Links */}
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-3 text-[13px] font-medium"
+          className="hidden md:flex items-center gap-7 text-sm font-medium"
         >
-          {NAV_ITEMS.map((item, idx) => {
-            const isActive = activeNav === item.id;
-            return (
-              <div key={item.id} className="flex items-center gap-3">
-                {idx > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="select-none font-mono text-[11px] text-[#9A9E93]"
-                  >
-                    /
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  className={`relative px-1.5 py-0.5 whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171916] ${
-                    isActive
-                      ? 'bg-[#C8F45A] font-semibold text-[#171916]'
-                      : 'text-[#52554D] hover:text-[#171916]'
-                  }`}
-                >
-                  {item.label}
-                  {item.id === 'activity' && activityCount > 0 && (
-                    <span className="ml-1 font-mono text-[11px] tabular-nums">
-                      ({activityCount})
-                    </span>
-                  )}
-                </button>
-              </div>
-            );
-          })}
+          <button
+            type="button"
+            onClick={() => handleNav('home')}
+            className={`py-1 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20231D] ${
+              activeSection === 'home'
+                ? 'font-semibold text-[#20231D] underline decoration-[#B8D957] decoration-2 underline-offset-8'
+                : 'text-[#56594F] hover:text-[#20231D]'
+            }`}
+          >
+            Home
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('browse')}
+            className={`py-1 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20231D] ${
+              activeSection === 'browse'
+                ? 'font-semibold text-[#20231D] underline decoration-[#B8D957] decoration-2 underline-offset-8'
+                : 'text-[#56594F] hover:text-[#20231D]'
+            }`}
+          >
+            Browse Items
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('reports')}
+            className={`py-1 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20231D] ${
+              activeSection === 'reports'
+                ? 'font-semibold text-[#20231D] underline decoration-[#B8D957] decoration-2 underline-offset-8'
+                : 'text-[#56594F] hover:text-[#20231D]'
+            }`}
+          >
+            My Reports
+            {currentUser && reportsCount > 0 && (
+              <span className="ml-1.5 font-mono text-xs tabular-nums">
+                ({reportsCount})
+              </span>
+            )}
+          </button>
         </nav>
 
-        {/* Zone 3: Crisp report action */}
-        <div className="hidden md:flex items-center shrink-0">
+        {/* Right Actions */}
+        <div className="hidden md:flex items-center gap-4 shrink-0">
+          {currentUser ? (
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => handleNav('reports')}
+                className="max-w-[140px] truncate text-sm font-semibold text-[#20231D] hover:underline underline-offset-4"
+                title={currentUser.fullName}
+              >
+                {currentUser.fullName}
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                className="text-xs font-medium text-[#56594F] underline underline-offset-4 transition-colors hover:text-[#20231D] whitespace-nowrap shrink-0"
+              >
+                Log out
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="text-sm font-medium text-[#56594F] transition-colors hover:text-[#20231D] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20231D]"
+            >
+              Login
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenReport}
-            className="inline-flex h-8 items-center justify-center border border-[#171916] bg-[#C8F45A] px-3.5 font-mono text-[11px] font-semibold tracking-wider text-[#171916] transition-colors duration-150 hover:bg-[#171916] hover:text-[#C8F45A] active:translate-y-px whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171916] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EAECE6]"
+            className="inline-flex h-10 items-center justify-center border border-[#20231D] bg-[#B8D957] px-4 text-sm font-semibold text-[#20231D] transition-colors hover:bg-[#20231D] hover:text-[#EAE9DF] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#20231D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EAE9DF]"
           >
-            REPORT AN ITEM +
+            Report an Item
           </button>
         </div>
 
-        {/* Mobile actions */}
+        {/* Mobile Controls */}
         <div className="flex items-center gap-2 md:hidden shrink-0">
           <button
             type="button"
             onClick={onOpenReport}
-            className="inline-flex h-8 items-center justify-center border border-[#171916] bg-[#C8F45A] px-2.5 font-mono text-[10px] font-semibold tracking-wider text-[#171916] whitespace-nowrap shrink-0"
+            className="inline-flex h-9 items-center justify-center border border-[#20231D] bg-[#B8D957] px-3 text-xs font-semibold text-[#20231D] whitespace-nowrap shrink-0"
           >
-            REPORT +
+            Report an Item
           </button>
           <button
             type="button"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center border border-[#171916] text-[#171916]"
+            className="inline-flex h-9 w-9 items-center justify-center border border-[#20231D] text-[#20231D]"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
+      {/* Mobile Dropdown */}
       {mobileMenuOpen && (
-        <div className="border-t border-[#171916] bg-[#EAECE6] md:hidden">
-          <nav aria-label="Mobile" className="flex flex-col divide-y divide-[#C2C5BC] px-5">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeNav === item.id;
-              return (
+        <nav
+          aria-label="Mobile"
+          className="border-t border-[#20231D] bg-[#EAE9DF] px-5 py-2 md:hidden"
+        >
+          <div className="flex flex-col divide-y divide-[#C6C5BA]">
+            <button
+              type="button"
+              onClick={() => handleNav('home')}
+              className="flex h-11 items-center text-left text-sm font-medium text-[#20231D]"
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNav('browse')}
+              className="flex h-11 items-center text-left text-sm font-medium text-[#20231D]"
+            >
+              Browse Items
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNav('reports')}
+              className="flex h-11 items-center justify-between text-left text-sm font-medium text-[#20231D]"
+            >
+              <span>My Reports</span>
+              {currentUser && reportsCount > 0 && (
+                <span className="font-mono text-xs tabular-nums">({reportsCount})</span>
+              )}
+            </button>
+            {currentUser ? (
+              <div className="flex h-11 items-center justify-between text-sm">
+                <span className="truncate font-semibold text-[#20231D]">
+                  {currentUser.fullName}
+                </span>
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleNavClick(item.id)}
-                  className={`flex h-11 items-center justify-between text-left text-sm font-medium ${
-                    isActive ? 'font-bold text-[#171916]' : 'text-[#52554D]'
-                  }`}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onLogout();
+                  }}
+                  className="text-xs font-medium text-[#56594F] underline underline-offset-4 hover:text-[#20231D]"
                 >
-                  <span>
-                    {item.label}
-                    {item.id === 'activity' && activityCount > 0 && (
-                      <span className="ml-1.5 font-mono text-xs tabular-nums">
-                        ({activityCount})
-                      </span>
-                    )}
-                  </span>
-                  {isActive && (
-                    <span className="h-2 w-2 bg-[#C8F45A] border border-[#171916]" aria-hidden="true" />
-                  )}
+                  Log out
                 </button>
-              );
-            })}
-          </nav>
-        </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenLogin();
+                }}
+                className="flex h-11 items-center text-left text-sm font-medium text-[#56594F]"
+              >
+                Login
+              </button>
+            )}
+          </div>
+        </nav>
       )}
     </header>
   );

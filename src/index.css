@@ -5,15 +5,13 @@
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-paper: #EAECE6;
-  --color-paper-deep: #E0E3DB;
-  --color-ink: #171916;
-  --color-ink-muted: #52554D;
-  --color-olive: #4A523B;
-  --color-rule: #C2C5BC;
-  --color-chartreuse: #C8F45A;
-  --color-chartreuse-dark: #BCEB42;
-  --color-lost: #B8391A;
+  --color-paper: #EAE9DF;
+  --color-paper-deep: #E0DFD4;
+  --color-ink: #20231D;
+  --color-ink-muted: #56594F;
+  --color-rule: #C6C5BA;
+  --color-chartreuse: #B8D957;
+  --color-chartreuse-dark: #A9CB46;
 }
 
 @layer base {
