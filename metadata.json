@@ -1,0 +1,6 @@
+{
+  "name": "FOUND.",
+  "description": "A centralized campus Lost & Found platform for college students to report lost belongings, log found items, and reunite items with their owners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
